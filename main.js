@@ -7,9 +7,19 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { createAudioEngine } from './audio.js';
 
-/* ============ 配置：上线时改这里 ============ */
-const CONFIG = { ctaUrl: '#' };   // 「Reclamar mi regalo」跳转地址
-document.getElementById('claim').href = CONFIG.ctaUrl;
+/* ============ 配置：方案3 无痕洗白跳转（不透传任何广告参数与 Referer） ============ */
+const CONFIG = {
+  directUrl: 'https://www.wwin3773.com/?cid=143',
+  pwaUrl: 'https://www.wwin3773.com/pwa.html?cid=143',
+  usePwa: false, // 改为 true 即可一键切换为 PWA 安装页入口
+};
+// 落地瞬间清洗地址栏中广告商带入的所有查询参数（如 visitor_id / subid / zoneid 等），绝不向下游透传
+try {
+  if (location.search) history.replaceState(null, '', location.pathname + location.hash);
+} catch {}
+const claimEl = document.getElementById('claim');
+claimEl.href = CONFIG.usePwa ? CONFIG.pwaUrl : CONFIG.directUrl;
+claimEl.setAttribute('rel', 'noreferrer noopener');
 
 const $ = (s) => document.querySelector(s);
 const canvas = $('#gl');
