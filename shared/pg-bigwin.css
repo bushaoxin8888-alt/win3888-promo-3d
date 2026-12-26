@@ -1,0 +1,329 @@
+/* ============ WIN3888 · 原版 PG 全屏三阶段爆奖演出层 ============ */
+#pg-bigwin {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(14px, 3vh, 28px) 14px;
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 42%, rgba(72, 34, 8, 0.88) 0%, rgba(12, 6, 18, 0.94) 68%, rgba(4, 2, 8, 0.98) 100%);
+  transition: opacity 0.35s ease, visibility 0s 0.35s;
+}
+#pg-bigwin.active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 0.25s ease, visibility 0s 0s;
+}
+#pg-bigwin.flash::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 44%, rgba(255, 248, 190, 0.95), rgba(255, 178, 36, 0.55) 45%, transparent 78%);
+  pointer-events: none;
+  z-index: 9;
+  animation: pgFlashOut 0.42s ease-out forwards;
+}
+#pg-bigwin.shake .pg-stage-inner {
+  animation: pgScreenShake 0.42s ease-out;
+}
+
+/* 主题背景色温差异化 */
+#pg-bigwin[data-theme="slot"] {
+  background: radial-gradient(circle at 50% 42%, rgba(12, 88, 56, 0.86) 0%, rgba(12, 10, 16, 0.94) 68%, rgba(4, 6, 10, 0.98) 100%);
+}
+#pg-bigwin[data-theme="wheel"] {
+  background: radial-gradient(circle at 50% 42%, rgba(92, 26, 138, 0.88) 0%, rgba(18, 6, 30, 0.95) 68%, rgba(6, 2, 12, 0.98) 100%);
+}
+#pg-bigwin[data-theme="chest"] {
+  background: radial-gradient(circle at 50% 42%, rgba(118, 62, 10, 0.88) 0%, rgba(14, 12, 8, 0.95) 68%, rgba(5, 4, 3, 0.98) 100%);
+}
+#pg-bigwin[data-theme="fortune"] {
+  background: radial-gradient(circle at 50% 42%, rgba(146, 18, 28, 0.88) 0%, rgba(28, 4, 8, 0.95) 68%, rgba(10, 2, 4, 0.98) 100%);
+}
+
+/* 双层旋转圣光射线 + 光环冲击波 */
+.pg-fx-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  z-index: 1;
+}
+.pg-rays {
+  position: absolute;
+  width: min(145vmax, 1180px);
+  height: min(145vmax, 1180px);
+  object-fit: contain;
+  mix-blend-mode: screen;
+  opacity: 0.72;
+  mask-image: radial-gradient(circle, #000 0%, #000 42%, transparent 68%);
+  -webkit-mask-image: radial-gradient(circle, #000 0%, #000 42%, transparent 68%);
+  animation: pgSpinSlow 16s linear infinite;
+}
+.pg-rays.alt {
+  width: min(115vmax, 900px);
+  height: min(115vmax, 900px);
+  opacity: 0.44;
+  filter: hue-rotate(-14deg) saturate(1.3);
+  animation: pgSpinRev 11s linear infinite;
+}
+.pg-sunburst {
+  position: absolute;
+  width: min(95vw, 700px);
+  height: min(95vw, 700px);
+  object-fit: contain;
+  mix-blend-mode: screen;
+  opacity: 0.55;
+  mask-image: radial-gradient(circle, #000 0%, #000 42%, transparent 68%);
+  -webkit-mask-image: radial-gradient(circle, #000 0%, #000 42%, transparent 68%);
+  transform: scale(0.95);
+  animation: pgPulseGlow 1.8s ease-in-out infinite;
+}
+.pg-shockwave {
+  position: absolute;
+  width: min(84vw, 680px);
+  height: min(84vw, 680px);
+  object-fit: contain;
+  mix-blend-mode: screen;
+  opacity: 0;
+}
+.pg-shockwave.boom {
+  animation: pgShock 0.75s cubic-bezier(0.12, 0.8, 0.2, 1) forwards;
+}
+
+/* 真实 PG 金币雨 Canvas */
+#pg-coin-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* 居中舞台内容 */
+.pg-stage-inner {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 1.8vh, 14px);
+  width: 100%;
+  max-width: 620px;
+  text-align: center;
+}
+
+/* 原版三级艺术字（GRAN / MEGA / SÚPER MEGA PREMIO） */
+.pg-title-wrap {
+  position: relative;
+  min-height: clamp(110px, 21vh, 195px);
+  display: grid;
+  place-items: center;
+  width: 100%;
+}
+.pg-title-img {
+  max-width: min(90vw, 540px);
+  max-height: clamp(105px, 22vh, 195px);
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.75)) drop-shadow(0 0 28px rgba(255, 200, 48, 0.52));
+  transform-origin: center center;
+}
+.pg-title-img.slam {
+  animation: pgTitleSlam 0.52s cubic-bezier(0.2, 1.48, 0.35, 1) both;
+}
+.pg-title-img.pulse {
+  animation: pgTitleBreath 1.4s ease-in-out infinite;
+}
+
+/* 原版 3D 黄金立体数字滚跳区 */
+.pg-counter-bar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 22px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(28, 12, 4, 0.84) 0%, rgba(12, 5, 2, 0.92) 100%);
+  border: 2px solid rgba(255, 214, 96, 0.78);
+  box-shadow:
+    0 12px 36px rgba(0, 0, 0, 0.65),
+    0 0 26px rgba(255, 186, 36, 0.35),
+    inset 0 1px 0 rgba(255, 244, 180, 0.35);
+}
+.pg-currency {
+  font-family: "Impact", "Arial Black", sans-serif;
+  font-style: italic;
+  font-size: clamp(22px, 5.2vw, 34px);
+  letter-spacing: 0.02em;
+  background: linear-gradient(180deg, #fff9c2 0%, #ffc838 55%, #de860a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.8));
+}
+#pg-digits-canvas {
+  display: block;
+  height: clamp(46px, 8.8vw, 72px);
+  width: auto;
+}
+
+.pg-skip-hint {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: rgba(255, 244, 198, 0.78);
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+  opacity: 1;
+  transition: opacity 0.25s ease;
+}
+.pg-skip-hint.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* 终极定格后丝滑展开的高转化领奖卡片 */
+.pg-claim-card {
+  width: min(92vw, 430px);
+  padding: 18px 20px 14px;
+  border-radius: 22px;
+  border: 1.5px solid rgba(255, 214, 102, 0.68);
+  background: linear-gradient(180deg, rgba(22, 14, 12, 0.88) 0%, rgba(10, 7, 12, 0.94) 100%);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72), 0 0 38px rgba(255, 184, 34, 0.26);
+  opacity: 0;
+  transform: translateY(28px) scale(0.94);
+  pointer-events: none;
+  transition: opacity 0.45s cubic-bezier(0.2, 0.9, 0.25, 1), transform 0.45s cubic-bezier(0.2, 1.15, 0.3, 1);
+}
+#pg-bigwin.settled .pg-claim-card {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+.pg-bonus-line {
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  color: #67ffba;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
+}
+.pg-desc {
+  margin: 7px 0 11px;
+  font-size: 13px;
+  line-height: 1.42;
+  color: rgba(255, 248, 230, 0.88);
+}
+.pg-timer-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  margin-bottom: 12px;
+  border-radius: 99px;
+  background: rgba(255, 58, 58, 0.2);
+  border: 1px solid rgba(255, 112, 112, 0.5);
+  font-size: 12px;
+  font-weight: 700;
+  color: #ffd9d9;
+}
+.pg-timer-pill strong {
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+.pg-claim-btn {
+  width: 100%;
+  padding: 15px 20px;
+  font-size: 18px;
+  animation: none !important;
+}
+.pg-pay-row {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.pg-pay-row span {
+  padding: 4px 9px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 11px;
+  font-weight: 700;
+  color: rgba(255, 248, 230, 0.86);
+}
+.pg-again-btn {
+  margin-top: 10px;
+  background: none;
+  border: 0;
+  color: rgba(255, 248, 230, 0.72);
+  font: 600 13px var(--font-ui);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.pg-again-btn:hover {
+  color: #fff;
+}
+
+@keyframes pgSpinSlow {
+  to { transform: rotate(360deg); }
+}
+@keyframes pgSpinRev {
+  to { transform: rotate(-360deg); }
+}
+@keyframes pgPulseGlow {
+  0%, 100% { transform: scale(0.92); opacity: 0.48; }
+  50% { transform: scale(1.08); opacity: 0.78; }
+}
+@keyframes pgShock {
+  0% { transform: scale(0.35); opacity: 0.95; }
+  100% { transform: scale(1.95); opacity: 0; }
+}
+@keyframes pgFlashOut {
+  0% { opacity: 0.92; }
+  100% { opacity: 0; }
+}
+@keyframes pgScreenShake {
+  0%, 100% { transform: translate(0, 0); }
+  18% { transform: translate(-10px, 7px); }
+  36% { transform: translate(9px, -8px); }
+  54% { transform: translate(-7px, -5px); }
+  72% { transform: translate(6px, 5px); }
+}
+@keyframes pgTitleSlam {
+  0% { transform: scale(2.15) rotate(-5deg); opacity: 0; }
+  62% { transform: scale(0.92) rotate(1.5deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+@keyframes pgTitleBreath {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.045); }
+}
+
+@media (max-aspect-ratio: 11/10) {
+  .pg-title-wrap {
+    min-height: 98px;
+  }
+  .pg-title-img {
+    max-height: 122px;
+  }
+  .pg-claim-card {
+    padding: 14px 16px 12px;
+  }
+  .pg-desc {
+    font-size: 12px;
+  }
+}

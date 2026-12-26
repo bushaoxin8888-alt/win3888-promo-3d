@@ -1,60 +1,183 @@
 <!doctype html>
-<html lang="es-MX">
+<html lang="es-MX" translate="no">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="referrer" content="no-referrer">
-<title>Win3888 · Fábrica de regalos</title>
-<meta name="theme-color" content="#030b35">
-<link rel="stylesheet" href="style.css">
-<script type="importmap">
-{ "imports": {
-  "three": "./vendor/three/build/three.module.js",
-  "three/addons/": "./vendor/three/examples/jsm/"
-} }
-</script>
+<title>WIN3888 · Captain's Bounty PG</title>
+<meta name="theme-color" content="#120804">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23231208'/%3E%3Ctext x='50%25' y='56%25' text-anchor='middle' dominant-baseline='middle' font-family='Arial Black' font-size='34' fill='%23ffce41'%3EC%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="./shared/base.css">
+<link rel="stylesheet" href="./shared/pg-bigwin.css">
+<link rel="stylesheet" href="theme.css">
 </head>
-<body>
+<body class="cb-body notranslate">
+<audio id="cb-bgm-mg" src="./assets/pg/captain/bgm-mg.mp3" autoplay loop preload="auto" playsinline></audio>
+<audio id="cb-bgm-bonus" src="./assets/pg/captain/bgm-bonus.mp3" loop preload="auto" playsinline></audio>
 <div id="bg"></div>
-<canvas id="gl" aria-hidden="true"></canvas>
 
-<div id="scrim"></div>
-<div id="loader"><div class="ring"></div><span>Encendiendo la fábrica…</span></div>
-
-<header>
-  <b class="logo">Win3888</b>
+<!-- 顶部轻量悬浮栏 -->
+<header class="cb-topbar">
+  <div class="brand-wrap">
+    <b class="logo">WIN3888</b>
+  </div>
+  <div id="ticker" aria-live="polite"></div>
   <div class="right">
-    <span class="region">México · 18+</span>
+    <span class="region">PG · 18+</span>
     <button id="sound" aria-label="Sonido" aria-pressed="true" title="Sonido">
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path class="w1" d="M15.5 8.5a5 5 0 0 1 0 7"/><path class="w2" d="M18.5 5.5a9 9 0 0 1 0 13"/><path class="mute" d="m16 9 6 6m0-6-6 6"/></svg>
     </button>
   </div>
 </header>
 
-<main class="hero">
-  <small class="tag"><i></i>WIN3888 &nbsp;/&nbsp; NAVIDAD</small>
-  <h1>Fábrica de <em>regalos</em></h1>
-  <p class="sub">Descubre cómo funciona la máquina.</p>
-  <button class="cta" id="go"><span>Activar la prensa</span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
-  <div class="chips">
-    <span>🎁 Sorpresas navideñas</span><span>✨ Toca la máquina</span>
+<!-- 桌面端左侧引导文案（复刻参考图高转化结构，大金按钮直接触发免费旋转，不外跳） -->
+<aside class="cb-side-info">
+  <small class="tag"><i></i>WIN3888 &nbsp;·&nbsp; CAPTAIN'S BOUNTY PG</small>
+  <h1>¡Gira y gana tu <em>bono 200%</em></h1>
+  <p class="sub">Tienes 2 giros gratis en la tragamonedas real 5×3. ¡Activa cascadas hasta x5 y llévate el premio mayor!</p>
+  <div class="offer-row">
+    <span class="offer-badge">👑 HASTA MX$ 3,888</span>
+    <span class="status-pill" id="cb-side-status">Giros gratis: <b>2 / 2</b></span>
+  </div>
+  <button class="cta cb-side-cta" id="side-spin" type="button">
+    <span class="cta-text" id="side-spin-text">¡Girar Gratis Ahora!</span>
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+  </button>
+  <div class="trust-chips">
+    <span>⚡ SPEI Instantáneo</span>
+    <span>🏪 OXXO</span>
+    <span>🎁 100 Giros Gratis</span>
+  </div>
+</aside>
+
+<!-- 核心 1:1 真机 PG《赏金船长》竖屏机台 -->
+<main class="cb-shell" id="cb-shell" aria-label="Captain's Bounty">
+  <!-- 上半屏：海盗船长 + 金山背景 + 金币骷髅台 + 黄金半圆舵轮倍率盘 -->
+  <section class="cb-stage">
+    <div class="cb-bonus-bg"></div>
+    <img class="cb-captain-img" src="./assets/pg/captain/captain-hero.jpg" alt="Captain">
+    <div class="cb-hero-fade"></div>
+    <img class="cb-table-img" src="./assets/pg/captain/bonus-table.png" alt="">
+
+    <!-- 顶部免费旋转角标 -->
+    <div class="cb-free-pill" id="cb-free-pill">
+      <span class="dot"></span>
+      <span id="cb-free-label">2 GIROS GRATIS</span>
+    </div>
+    <button class="cb-sound-prompt" id="cb-sound-prompt" type="button">🔊 Activar sonido</button>
+
+    <!-- 原版黄金半圆舵轮倍率盘 x1 / x2 / x3 / x5 -->
+    <div class="cb-mtp-wrap" id="cb-mtp-wrap">
+      <img class="cb-mtp-wheel" id="cb-mtp-wheel" src="./assets/pg/captain/mtp-wheel.png" alt="">
+      <div class="cb-mtp-items">
+        <div class="cb-mtp-slot active" data-mult="1">
+          <img class="on" src="./assets/pg/captain/mtp-x1-on.png" alt="x1">
+          <img class="off" src="./assets/pg/captain/mtp-x1-off.png" alt="x1">
+        </div>
+        <div class="cb-mtp-slot" data-mult="2">
+          <img class="on" src="./assets/pg/captain/mtp-x2-on.png" alt="x2">
+          <img class="off" src="./assets/pg/captain/mtp-x2-off.png" alt="x2">
+        </div>
+        <div class="cb-mtp-slot" data-mult="3">
+          <img class="on" src="./assets/pg/captain/mtp-x3-on.png" alt="x3">
+          <img class="off" src="./assets/pg/captain/mtp-x3-off.png" alt="x3">
+        </div>
+        <div class="cb-mtp-slot" data-mult="5">
+          <img class="on" src="./assets/pg/captain/mtp-x5-on.png" alt="x5">
+          <img class="off" src="./assets/pg/captain/mtp-x5-off.png" alt="x5">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 原版黄金骷髅横幅木牌 -->
+  <section class="cb-infobar">
+    <img class="cb-infobar-img" src="./assets/pg/captain/infobar.png" alt="">
+    <div class="cb-infobar-text" id="cb-info-text">¡Toca el timón para tus <strong>2 GIROS GRATIS</strong>!</div>
+  </section>
+
+  <!-- 中部 5×3 原版海盗滚筒区 -->
+  <section class="cb-reel-section">
+    <div class="cb-reel-wrap" id="cb-reel-wrap">
+      <div class="cb-reel-back"></div>
+      <div class="cb-grid" id="cb-grid" role="grid" aria-label="Rodillos 5x3"></div>
+      <canvas class="cb-fx-canvas" id="cb-fx-canvas"></canvas>
+      <img class="cb-reel-frame" src="./assets/pg/captain/reel-frame.png" alt="">
+      <div class="cb-float-win" id="cb-float-win"></div>
+    </div>
+  </section>
+
+  <!-- 底部 WIN3888 经典操控台：上排三胶囊 + 下排 6 键 -->
+  <section class="cb-footer">
+    <!-- 上排三胶囊 -->
+    <div class="cb-pills">
+      <div class="cb-pill">
+        <span class="p-ico">💼</span>
+        <span class="p-val" id="cb-balance">MX$ 100.00</span>
+      </div>
+      <div class="cb-pill">
+        <span class="p-ico">🪙</span>
+        <span class="p-val" id="cb-bet">MX$ 10.00</span>
+      </div>
+      <div class="cb-pill win-pill">
+        <span class="p-tag">WIN</span>
+        <span class="p-val" id="cb-win">MX$ 0.00</span>
+      </div>
+    </div>
+
+    <!-- 下排 6 键：TURBO / - / 原版海盗舵轮 SPIN / + / AUTO / ≡ -->
+    <div class="cb-controls">
+      <button class="cb-key" id="btn-turbo" type="button" aria-pressed="false">
+        <span class="k-ring">⚡</span>
+        <span class="k-lbl">TURBO</span>
+      </button>
+      <button class="cb-key cb-pm" id="btn-minus" type="button" aria-label="Menos apuesta">−</button>
+
+      <div class="cb-spin-wrap">
+        <div class="cb-spin-hint" id="cb-spin-hint">👇 ¡GIRA!</div>
+        <button class="cb-spin-btn pulse" id="go" type="button" aria-label="Girar">
+          <img class="s-light" src="./assets/pg/captain/spin-light.png" alt="">
+          <img class="s-wheel" src="./assets/pg/captain/spin-btn.png" alt="">
+          <img class="s-arrow" id="cb-spin-arrow" src="./assets/pg/captain/spin-arrow.png" alt="">
+          <span class="s-badge" id="cb-spin-badge">2</span>
+        </button>
+      </div>
+
+      <button class="cb-key cb-pm" id="btn-plus" type="button" aria-label="Más apuesta">+</button>
+      <button class="cb-key" id="btn-auto" type="button" aria-pressed="false">
+        <span class="k-ring">▶</span>
+        <span class="k-lbl">AUTO</span>
+      </button>
+      <button class="cb-key cb-menu" id="btn-menu" type="button" aria-label="Info y bono">≡</button>
+    </div>
+
+    <div class="cb-legal">18+ · Juega con responsabilidad · SPEI &amp; OXXO · WIN3888 MX</div>
+  </section>
+
+  <!-- 菜单快捷福利弹层 -->
+  <div class="cb-drawer" id="cb-drawer" aria-hidden="true">
+    <div class="cb-drawer-card">
+      <button class="cb-drawer-close" id="cb-drawer-close" type="button">✕</button>
+      <h3>🏴‍☠️ Captain's Bounty · Bono VIP</h3>
+      <p>Multiplica cada cascada por <strong>x1 → x2 → x3 → x5</strong>. Activa tu paquete de bienvenida en WIN3888:</p>
+      <ul>
+        <li>🎁 <strong>BONO 200%</strong> en tu primer depósito</li>
+        <li>🎰 <strong>100 GIROS GRATIS</strong> en PG Slots</li>
+        <li>⚡ Retiros rápidos 24/7 por <strong>SPEI</strong> y depósitos <strong>OXXO</strong></li>
+      </ul>
+      <a class="cta cb-drawer-cta" id="drawer-claim" href="https://win3888.co/" rel="noreferrer noopener">
+        <span class="cta-text">RECLAMAR BONO 200%</span>
+      </a>
+    </div>
   </div>
 </main>
 
-<div id="hint">👆 ¡Toca la máquina!</div>
-<footer>Solo para mayores de 18 años. Juega con responsabilidad.</footer>
+<!-- 兼容旧模块占位节点 -->
+<div id="hint" style="display:none"></div>
+<div id="status-pill" style="display:none"></div>
+<dialog id="modal"></dialog>
 
-<dialog id="modal">
-  <div class="glow"></div>
-  <div class="emoji">🎁</div>
-  <h2>¡Tu regalo está <em>listo</em>!</h2>
-  <p>La fábrica navideña de Win3888 preparó una sorpresa para ti.</p>
-  <a class="cta" id="claim" href="https://www.wwin3773.com/?cid=143" rel="noreferrer noopener"><span>Reclamar mi regalo</span>
-    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
-  <button class="again" id="again">Volver a la fábrica</button>
-  <small>Solo para mayores de 18 años. Juega con responsabilidad.</small>
-</dialog>
-
-<script type="module" src="main.js"></script>
+<script type="module" src="scene.js"></script>
 </body>
 </html>
