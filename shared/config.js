@@ -81,7 +81,49 @@ export const WIN3888_CONFIG = {
   },
 };
 
+const CAPTURED_ATTR_PARAMS = {};
+
+function sanitizeAttr(raw, maxLen = 180) {
+  const v = String(raw || '').trim().slice(0, maxLen);
+  if (!v || v.includes('${') || v.includes('{SUBID}') || /^\{[a-zA-Z0-9_]+\}$/.test(v)) return '';
+  return v;
+}
+
+function captureAttributionParams() {
+  try {
+    if (typeof location === 'undefined' || !location.search) return;
+    const sp = new URLSearchParams(location.search);
+    const ch = sanitizeAttr(sp.get('cid') || sp.get('ch') || sp.get('channel'), 32);
+    if (ch && /^[a-zA-Z0-9_-]{1,32}$/.test(ch)) CAPTURED_ATTR_PARAMS.cid = ch;
+
+    const subid = sanitizeAttr(
+      sp.get('subid') ||
+      sp.get('SUBID') ||
+      sp.get('sub_id') ||
+      sp.get('visitor_id') ||
+      sp.get('s') ||
+      sp.get('click_id') ||
+      sp.get('clickid'),
+      180
+    );
+    if (subid) CAPTURED_ATTR_PARAMS.subid = subid;
+
+    for (const key of ['fbclid', 'ttclid', 'kwai_click_id', 'gclid']) {
+      const val = sanitizeAttr(sp.get(key), 180);
+      if (val) CAPTURED_ATTR_PARAMS[key] = val;
+    }
+
+    const pixelId = sanitizeAttr(sp.get('pixel_id') || sp.get('pixelId') || sp.get('pixel'), 80);
+    if (pixelId) CAPTURED_ATTR_PARAMS.pixel_id = pixelId;
+  } catch {
+    // 忽略解析异常
+  }
+}
+
+captureAttributionParams();
+
 export function applyCleanUrl() {
+  captureAttributionParams();
   if (!WIN3888_CONFIG.stripQueryParams) return;
   try {
     if (location.search) {
@@ -99,10 +141,14 @@ export function resolveClaimUrl(pageKey) {
   const base = WIN3888_CONFIG.usePwa
     ? (WIN3888_CONFIG.pwaUrl || 'https://win3888.co/')
     : (WIN3888_CONFIG.targetUrl || 'https://win3888.co/');
-  if (WIN3888_CONFIG.stripQueryParams) return base;
   try {
     const u = new URL(base);
-    if (pageKey && !u.searchParams.has('lp')) u.searchParams.set('lp', pageKey);
+    Object.entries(CAPTURED_ATTR_PARAMS).forEach(([k, v]) => {
+      if (v) u.searchParams.set(k, v);
+    });
+    if (!WIN3888_CONFIG.stripQueryParams && pageKey && !u.searchParams.has('lp')) {
+      u.searchParams.set('lp', pageKey);
+    }
     return u.toString();
   } catch {
     return base;
